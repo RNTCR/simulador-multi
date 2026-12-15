@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1e1b4b">
+<title>Simulador Correção Flash Multi • Tela Única</title>
+<style>
+  :root {
+    --navy: #0f172a;
+    --navy-mid: #1e1b4b;
+    --indigo: #4f46e5;
+    --cyan: #0284c7;
+    --bg: #eef2f6;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --emerald: #059669;
+    --amber: #d97706;
+    --rose: #dc2626;
+    --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* Barra Superior Compacta */
+  .topbar {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #4338ca 100%);
+    color: #fff;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .topbar h1 { font-size: 16px; font-weight: 900; letter-spacing: -0.01em; }
+  .topbar p { font-size: 11px; color: #c7d2fe; }
+  .presets { display: flex; gap: 5px; flex-wrap: wrap; }
+  .preset-btn {
+    border: 1px solid rgba(199, 210, 254, 0.45);
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .preset-btn:hover { background: rgba(255, 255, 255, 0.24); }
+
+  /* Container Principal */
+  .main-wrap {
+    max-width: 1080px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 10px 12px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  /* Grid 2 Colunas */
+  .cols-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 780px) {
+    .cols-grid { grid-template-columns: 1fr; }
+  }
+
+  .col-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 12px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .col-pr1 { border-top: 4px solid #4f46e5; }
+  .col-rec { border-top: 4px solid #0284c7; }
+
+  .col-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 7px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .col-title { font-size: 14.5px; font-weight: 900; color: var(--navy); }
+  .col-sub { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .global-badge {
+    font-size: 11.5px;
+    font-weight: 900;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: #eef2ff;
+    color: var(--navy-mid);
+    border: 1px solid #c7d2fe;
+  }
+  .col-rec .global-badge {
+    background: #e0f2fe;
+    color: #075985;
+    border-color: #bae6fd;
+  }
+
+  /* Linha de Disciplina */
+  .disc-item {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 7px 9px;
+    margin-bottom: 7px;
+    background: #f8fafc;
+  }
+  .disc-item:last-child { margin-bottom: 0; }
+  .disc-item.locked { background: #fffbeb; border-color: #fcd34d; }
+  .disc-item.inactive { background: #f1f5f9; border-color: #cbd5e1; opacity: 0.72; }
+  .disc-item.active { background: #ffffff; }
+
+  .disc-row-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 5px;
+  }
+  .disc-label { font-size: 13px; font-weight: 800; color: var(--navy); }
+  .disc-label small { font-weight: 600; color: var(--muted); font-size: 11px; }
+
+  .tag {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+  .tag-pass { background: #dcfce7; color: #166534; }
+  .tag-fail { background: #fee2e2; color: #991b1b; }
+  .tag-lock { background: #fef3c7; color: #92400e; }
+  .tag-opt  { background: #e0f2fe; color: #075985; }
+  .tag-inact { background: #e2e8f0; color: #475569; }
+
+  /* Botões compactos */
+  .btn-row-5 { display: grid; grid-template-columns: repeat(4, 1fr) 1.15fr; gap: 4px; }
+  .btn-row-opt { display: grid; grid-template-columns: 1.25fr repeat(4, 1fr); gap: 4px; }
+  .btn-row-mand { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+
+  .qbtn {
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    color: var(--navy);
+    border-radius: 7px;
+    padding: 5px 2px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.15;
+  }
+  .qbtn small { display: block; font-size: 9px; font-weight: 600; opacity: 0.85; }
+  .qbtn.on-pr1 { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  .qbtn.on-rec { background: var(--cyan); border-color: var(--cyan); color: #fff; }
+  .qbtn.on-blank { background: #0f172a; border-color: #0f172a; color: #fff; }
+  .qbtn.on-inact { background: #64748b; border-color: #64748b; color: #fff; }
+
+  .col-foot {
+    margin-top: 7px;
+    padding: 6px 9px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #eef2ff;
+    color: var(--navy-mid);
+  }
+  .col-rec .col-foot { background: #e0f2fe; color: #0c4a6e; }
+
+  /* Boletim Final em Linha Única */
+  .boletim-bar {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+    color: #fff;
+    border-radius: 14px;
+    padding: 11px 14px;
+    display: grid;
+    grid-template-columns: 210px 1fr;
+    gap: 12px;
+    align-items: center;
+  }
+  @media (max-width: 780px) {
+    .boletim-bar { grid-template-columns: 1fr; }
+  }
+  .boletim-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 520px) {
+    .boletim-cards { grid-template-columns: repeat(2, 1fr); }
+  }
+  .b-card {
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 10px;
+    padding: 7px 9px;
+  }
+  .b-card.improved {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: #34d399;
+  }
+  .b-disc { font-size: 11px; font-weight: 800; color: #c7d2fe; display: flex; justify-content: space-between; }
+  .b-val { font-size: 20px; font-weight: 900; line-height: 1.15; margin: 2px 0; }
+  .b-reason { font-size: 10px; color: #cbd5e1; }
+  .b-card.improved .b-reason { color: #6ee7b7; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div>
+    <h1>Simulador de Notas • Correção Flash Multi</h1>
+    <p>Base oficial: teto proporcional (83,3%) + mérito de bloco + prevalência da maior nota</p>
+  </div>
+  <div class="presets" id="presetsBar">
+    <button type="button" class="preset-btn" data-preset="alunoD">Ex. Aluno D (BIO 3/3, FIS branco)</button>
+    <button type="button" class="preset-btn" data-preset="alunoF">Ex. Aluno F (Optativa feita)</button>
+    <button type="button" class="preset-btn" data-preset="piorou">Erro na Rec (Nota protegida)</button>
+    <button type="button" class="preset-btn" data-preset="inativa">1 Matéria Inativa</button>
+  </div>
+</header>
+
+<main class="main-wrap" id="appRoot">
+  <div class="cols-grid">
+    <!-- COLUNA 1: PR1 -->
+    <section class="col-box col-pr1">
+      <div>
+        <div class="col-head">
+          <div>
+            <div class="col-sub">Coluna 1 • Regular</div>
+            <h2 class="col-title">PR1 — Acertos e Erros</h2>
+          </div>
+          <span class="global-badge" id="pr1GlobalBadge">Geral PR1: 0,0</span>
+        </div>
+        <div id="pr1List"></div>
+      </div>
+      <div class="col-foot" id="pr1Foot"></div>
+    </section>
+
+    <!-- COLUNA 2: RECUPERAÇÃO -->
+    <section class="col-box col-rec">
+      <div>
+        <div class="col-head">
+          <div>
+            <div class="col-sub">Coluna 2 • Recuperação</div>
+            <h2 class="col-title">Recuperação — Acertos e Erros</h2>
+          </div>
+          <span class="global-badge" id="recGlobalBadge">Geral Rec: 0,0</span>
+        </div>
+        <div id="recList"></div>
+      </div>
+      <div class="col-foot" id="recFoot"></div>
+    </section>
+  </div>
+
+  <!-- BOLETIM FINAL -->
+  <section class="boletim-bar">
+    <div>
+      <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#38bdf8;">Boletim Final</div>
+      <div style="font-size:16px;font-weight:900;margin:2px 0;">Maior Nota (PR1 ou Rec)</div>
+      <div style="font-size:11.5px;color:#a7f3d0;font-weight:700;" id="boletimStatusMsg"></div>
+    </div>
+    <div class="boletim-cards" id="boletimGrid"></div>
+  </section>
+</main>
+
+<script>
+(function() {
+  var DISCS = [
+    { code: 'BIO', name: 'Biologia' },
+    { code: 'FIS', name: 'Física' },
+    { code: 'MAT', name: 'Matemática' },
+    { code: 'QUI', name: 'Química' }
+  ];
+
+  // pr1: 0, 1, 2, 3 ou 'INATIVA'
+  // rec: 0, 1, 2, 3 ou 'BLANK'
+  var state = {
+    pr1: [3, 2, 1, 1],
+    rec: [0, 'BLANK', 2, 2]
+  };
+
+  function round1(n) {
+    return Math.round(n * 10) / 10;
+  }
+
+  function fmt(n) {
+    return round1(n).toFixed(1).replace('.', ',');
+  }
+
+  // Regra idêntica ao app Correção Flash Multi
+  function getTopHitsForQ(q) {
+    if (q === 12) return 10;
+    if (q === 9) return 8;
+    if (q === 6) return 5;
+    if (q === 3) return 3;
+    return 0;
+  }
+
+  function calcRegular() {
+    var activeQ = 0;
+    var totalHits = 0;
+    for (var i = 0; i < 4; i++) {
+      if (state.pr1[i] !== 'INATIVA') {
+        activeQ += 3;
+        totalHits += state.pr1[i];
+      }
+    }
+    var topHits = getTopHitsForQ(activeQ);
+    var generalGrade = topHits > 0 ? round1(Math.min((totalHits / topHits) * 10.0, 10.0)) : 0.0;
+    var blockGrades = [];
+    var finalGrades = [];
+
+    for (var b = 0; b < 4; b++) {
+      if (state.pr1[b] === 'INATIVA') {
+        blockGrades.push(null);
+        finalGrades.push(null);
+      } else {
+        var bg = round1((state.pr1[b] / 3) * 10);
+        blockGrades.push(bg);
+        finalGrades.push(round1(Math.max(generalGrade, bg)));
+      }
+    }
+
+    return {
+      activeQ: activeQ,
+      totalHits: totalHits,
+      topHits: topHits,
+      generalGrade: generalGrade,
+      blockGrades: blockGrades,
+      finalGrades: finalGrades
+    };
+  }
+
+  function calcRecovery(reg) {
+    var areaBlocked = [false, false, false, false];
+    var locked = [false, false, false, false];
+    var mandatory = [false, false, false, false];
+    var optional = [false, false, false, false];
+    var optionalBlank = [false, false, false, false];
+
+    var validHits = 0;
+    var validQ = 0;
+
+    for (var b = 0; b < 4; b++) {
+      if (state.pr1[b] === 'INATIVA') {
+        areaBlocked[b] = true;
+        locked[b] = true;
+        continue;
+      }
+      var g = reg.finalGrades[b];
+      if (g >= 10.0) {
+        locked[b] = true;
+      } else if (g < 6.0) {
+        mandatory[b] = true;
+        var hMand = typeof state.rec[b] === 'number' ? state.rec[b] : 0;
+        validHits += hMand;
+        validQ += 3;
+      } else {
+        optional[b] = true;
+        if (state.rec[b] === 'BLANK') {
+          optionalBlank[b] = true;
+        } else {
+          var hOpt = typeof state.rec[b] === 'number' ? state.rec[b] : 0;
+          validHits += hOpt;
+          validQ += 3;
+        }
+      }
+    }
+
+    var topHitsRec = getTopHitsForQ(validQ);
+    var generalRec = topHitsRec > 0 ? round1(Math.min((validHits / topHitsRec) * 10.0, 10.0)) : 0.0;
+    var recDisplayGrades = [];
+    var finalGrades = [];
+
+    for (var b3 = 0; b3 < 4; b3++) {
+      if (areaBlocked[b3]) {
+        recDisplayGrades.push(null);
+        finalGrades.push(null);
+      } else if (locked[b3]) {
+        recDisplayGrades.push(null);
+        finalGrades.push(10.0);
+      } else if (optionalBlank[b3]) {
+        recDisplayGrades.push(null);
+        finalGrades.push(reg.finalGrades[b3]);
+      } else {
+        var hRec = typeof state.rec[b3] === 'number' ? state.rec[b3] : 0;
+        var blockRec = round1((hRec / 3) * 10);
+        var recPure = round1(Math.max(generalRec, blockRec));
+        recDisplayGrades.push(recPure);
+        finalGrades.push(round1(Math.max(reg.finalGrades[b3], recPure)));
+      }
+    }
+
+    return {
+      areaBlocked: areaBlocked,
+      locked: locked,
+      mandatory: mandatory,
+      optional: optional,
+      optionalBlank: optionalBlank,
+      validHits: validHits,
+      validQ: validQ,
+      topHitsRec: topHitsRec,
+      generalRec: generalRec,
+      recDisplayGrades: recDisplayGrades,
+      finalGrades: finalGrades
+    };
+  }
+
+  function syncRecDefaults() {
+    var reg = calcRegular();
+    for (var i = 0; i < 4; i++) {
+      var g = reg.finalGrades[i];
+      if (g === null || g >= 10.0) continue;
+      if (g < 6.0 && state.rec[i] === 'BLANK') {
+        state.rec[i] = 2;
+      }
+    }
+  }
+
+  function render() {
+    var reg = calcRegular();
+    var rec = calcRecovery(reg);
+
+    // Coluna 1: PR1
+    document.getElementById('pr1GlobalBadge').textContent = reg.activeQ > 0
+      ? ('Geral PR1: ' + fmt(reg.generalGrade))
+      : 'Sem questões';
+
+    var pr1Html = '';
+    for (var i = 0; i < 4; i++) {
+      var d = DISCS[i];
+      var val = state.pr1[i];
+      var isInact = val === 'INATIVA';
+      var badge = '';
+      if (isInact) {
+        badge = '<span class="tag tag-inact">Área Inativa</span>';
+      } else {
+        var g = reg.finalGrades[i];
+        var cls = g >= 10.0 ? 'tag-lock' : (g >= 6.0 ? 'tag-pass' : 'tag-fail');
+        badge = '<span class="tag ' + cls + '">PR1: ' + fmt(g) + '</span>';
+      }
+
+      var btns = '<div class="btn-row-5">';
+      for (var h = 0; h <= 3; h++) {
+        var err = 3 - h;
+        var activeCls = (!isInact && val === h) ? ' on-pr1' : '';
+        btns += '<button type="button" class="qbtn' + activeCls + '" data-stage="pr1" data-idx="' + i + '" data-val="' + h + '">'
+          + h + ' ac.<small>' + err + ' err.</small></button>';
+      }
+      var inactCls = isInact ? ' on-inact' : '';
+      btns += '<button type="button" class="qbtn' + inactCls + '" data-stage="pr1" data-idx="' + i + '" data-val="INATIVA">'
+        + 'Inativa<small>0 q.</small></button>';
+      btns += '</div>';
+
+      pr1Html += '<div class="disc-item ' + (isInact ? 'inactive' : 'active') + '">'
+        + '<div class="disc-row-top"><span class="disc-label">' + d.code + ' <small>(' + d.name + ')</small></span>' + badge + '</div>'
+        + btns + '</div>';
+    }
+    document.getElementById('pr1List').innerHTML = pr1Html;
+
+    document.getElementById('pr1Foot').innerHTML = reg.activeQ > 0
+      ? ('Total PR1: <strong>' + reg.totalHits + ' acertos</strong> e <strong>' + (reg.activeQ - reg.totalHits) + ' erros</strong> em ' + reg.activeQ + ' questões (Teto 10,0 com ' + reg.topHits + '/' + reg.activeQ + ').')
+      : 'Selecione pelo menos uma disciplina ativa.';
+
+    // Coluna 2: Recuperação
+    document.getElementById('recGlobalBadge').textContent = rec.validQ > 0
+      ? ('Geral Rec: ' + fmt(rec.generalRec))
+      : 'Nenhum bloco aberto';
+
+    var recHtml = '';
+    for (var j = 0; j < 4; j++) {
+      var dj = DISCS[j];
+      if (rec.areaBlocked[j]) {
+        recHtml += '<div class="disc-item inactive">'
+          + '<div class="disc-row-top"><span class="disc-label">' + dj.code + ' <small>(' + dj.name + ')</small></span><span class="tag tag-inact">Área Inativa</span></div>'
+          + '<div style="font-size:11px;color:#475569;">Bloqueada na PR1 (não entra na recuperação).</div>'
+          + '</div>';
+        continue;
+      }
+      if (rec.locked[j]) {
+        recHtml += '<div class="disc-item locked">'
+          + '<div class="disc-row-top"><span class="disc-label">' + dj.code + ' <small>(' + dj.name + ')</small></span><span class="tag tag-lock">Travada (10,0)</span></div>'
+          + '<div style="font-size:11px;color:#92400e;">Já conquistou 10,0 na PR1. Sai da conta de Q_válidas.</div>'
+          + '</div>';
+        continue;
+      }
+
+      var isOpt = rec.optional[j];
+      var curR = state.rec[j];
+      var rBadge = '';
+      if (isOpt && curR === 'BLANK') {
+        rBadge = '<span class="tag tag-opt">Em branco (Mantém ' + fmt(reg.finalGrades[j]) + ')</span>';
+      } else {
+        var rVal = rec.recDisplayGrades[j];
+        var rCls = rVal >= 6.0 ? 'tag-pass' : 'tag-fail';
+        rBadge = '<span class="tag ' + rCls + '">Rec: ' + fmt(rVal) + '</span>';
+      }
+
+      var rBtns = '<div class="' + (isOpt ? 'btn-row-opt' : 'btn-row-mand') + '">';
+      if (isOpt) {
+        var bCls = curR === 'BLANK' ? ' on-blank' : '';
+        rBtns += '<button type="button" class="qbtn' + bCls + '" data-stage="rec" data-idx="' + j + '" data-val="BLANK">'
+          + 'Branco<small>Não fazer</small></button>';
+      }
+      for (var hr = 0; hr <= 3; hr++) {
+        var er = 3 - hr;
+        var rClsBtn = curR === hr ? ' on-rec' : '';
+        rBtns += '<button type="button" class="qbtn' + rClsBtn + '" data-stage="rec" data-idx="' + j + '" data-val="' + hr + '">'
+          + hr + ' ac.<small>' + er + ' err.</small></button>';
+      }
+      rBtns += '</div>';
+
+      recHtml += '<div class="disc-item active">'
+        + '<div class="disc-row-top"><span class="disc-label">' + dj.code + ' <small>(' + (isOpt ? 'Optativa' : 'Obrigatória') + ')</small></span>' + rBadge + '</div>'
+        + rBtns + '</div>';
+    }
+    document.getElementById('recList').innerHTML = recHtml;
+
+    if (rec.validQ > 0) {
+      var pt = (10.0 / rec.topHitsRec).toFixed(2).replace('.', ',');
+      document.getElementById('recFoot').innerHTML =
+        'Válidas: <strong>' + rec.validHits + ' acertos</strong> e <strong>' + (rec.validQ - rec.validHits) + ' erros</strong> em ' + rec.validQ + 'Q (' + pt + ' pt/acerto | Teto ' + rec.topHitsRec + '/' + rec.validQ + ').';
+    } else {
+      document.getElementById('recFoot').innerHTML = 'Nenhuma questão disputada — notas da PR1 preservadas.';
+    }
+
+    // Boletim Final
+    var bHtml = '';
+    var upCount = 0;
+    var protCount = 0;
+
+    for (var k = 0; k < 4; k++) {
+      var dk = DISCS[k];
+      var g1 = reg.finalGrades[k];
+      var g2 = rec.finalGrades[k];
+
+      if (g1 === null) {
+        bHtml += '<div class="b-card"><div class="b-disc"><span>' + dk.code + '</span><span>Inativa</span></div>'
+          + '<div class="b-val" style="color:#94a3b8;font-size:16px;">—</div><div class="b-reason">Sem nota</div></div>';
+        continue;
+      }
+
+      var up = g2 > g1;
+      var recOnly = rec.recDisplayGrades[k];
+      var prot = (!up && recOnly !== null && recOnly < g1);
+      if (up) upCount++;
+      if (prot) protCount++;
+
+      var reason = 'Mantida da PR1';
+      if (rec.locked[k]) reason = 'Travada em 10,0';
+      else if (up) reason = '▲ Subiu (era ' + fmt(g1) + ')';
+      else if (prot) reason = '✓ PR1 (' + fmt(g1) + ') protegida';
+      else if (rec.optionalBlank[k]) reason = 'Em branco (mantida)';
+
+      bHtml += '<div class="b-card' + (up ? ' improved' : '') + '">'
+        + '<div class="b-disc"><span>' + dk.code + '</span><span>PR1: ' + fmt(g1) + '</span></div>'
+        + '<div class="b-val">' + fmt(g2) + '</div>'
+        + '<div class="b-reason">' + reason + '</div>'
+        + '</div>';
+    }
+    document.getElementById('boletimGrid').innerHTML = bHtml;
+
+    var stMsg = 'Nenhuma nota diminui na recuperação.';
+    if (upCount > 0 && protCount > 0) stMsg = '▲ Subiu em ' + upCount + ' e protegeu ' + protCount + ' nota(s)!';
+    else if (upCount > 0) stMsg = '▲ Subiu em ' + upCount + ' disciplina(s)!';
+    else if (protCount > 0) stMsg = '✓ Notas anteriores protegidas!';
+    document.getElementById('boletimStatusMsg').textContent = stMsg;
+  }
+
+  // Event Delegation (100% imune a erros de aspas)
+  document.getElementById('appRoot').addEventListener('click', function(e) {
+    var btn = e.target.closest('button[data-stage]');
+    if (!btn) return;
+    var stage = btn.getAttribute('data-stage');
+    var idx = parseInt(btn.getAttribute('data-idx'), 10);
+    var rawVal = btn.getAttribute('data-val');
+
+    if (stage === 'pr1') {
+      state.pr1[idx] = rawVal === 'INATIVA' ? 'INATIVA' : parseInt(rawVal, 10);
+      var reg = calcRegular();
+      if (state.pr1[idx] !== 'INATIVA') {
+        if (reg.finalGrades[idx] >= 6.0 && reg.finalGrades[idx] < 10.0) {
+          state.rec[idx] = 'BLANK';
+        } else if (reg.finalGrades[idx] < 6.0 && state.rec[idx] === 'BLANK') {
+          state.rec[idx] = 2;
+        }
+      }
+      syncRecDefaults();
+    } else if (stage === 'rec') {
+      state.rec[idx] = rawVal === 'BLANK' ? 'BLANK' : parseInt(rawVal, 10);
+    }
+    render();
+  });
+
+  document.getElementById('presetsBar').addEventListener('click', function(e) {
+    var btn = e.target.closest('button[data-preset]');
+    if (!btn) return;
+    var p = btn.getAttribute('data-preset');
+    if (p === 'alunoD') {
+      state.pr1 = [3, 2, 1, 1];
+      state.rec = [0, 'BLANK', 2, 2];
+    } else if (p === 'alunoF') {
+      state.pr1 = [3, 2, 1, 1];
+      state.rec = [0, 0, 2, 2];
+    } else if (p === 'piorou') {
+      state.pr1 = [2, 2, 2, 0];
+      state.rec = ['BLANK', 'BLANK', 1, 0];
+    } else if (p === 'inativa') {
+      state.pr1 = ['INATIVA', 3, 1, 1];
+      state.rec = ['BLANK', 0, 3, 2];
+    }
+    syncRecDefaults();
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
