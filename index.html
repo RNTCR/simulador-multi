@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#1e1b4b">
-<title>Simulador Correção Flash Multi • Tela Única</title>
+<title>Simulador Personalizável • PR1, Recuperação & Relatório Explicativo</title>
 <style>
   :root {
     --navy: #0f172a;
@@ -28,10 +28,9 @@
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
   }
 
-  /* Barra Superior Compacta */
+  /* Barra Superior */
   .topbar {
     background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #4338ca 100%);
     color: #fff;
@@ -44,37 +43,104 @@
   }
   .topbar h1 { font-size: 16px; font-weight: 900; letter-spacing: -0.01em; }
   .topbar p { font-size: 11px; color: #c7d2fe; }
-  .presets { display: flex; gap: 5px; flex-wrap: wrap; }
-  .preset-btn {
+  .top-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .top-btn {
     border: 1px solid rgba(199, 210, 254, 0.45);
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.14);
     color: #fff;
     border-radius: 999px;
-    padding: 4px 10px;
+    padding: 5px 11px;
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 800;
     cursor: pointer;
   }
-  .preset-btn:hover { background: rgba(255, 255, 255, 0.24); }
+  .top-btn:hover { background: rgba(255, 255, 255, 0.25); }
+  .top-btn.highlight {
+    background: #10b981;
+    border-color: #34d399;
+    color: #052e16;
+  }
 
   /* Container Principal */
   .main-wrap {
-    max-width: 1080px;
+    max-width: 1120px;
     width: 100%;
     margin: 0 auto;
-    padding: 10px 12px;
-    flex: 1;
+    padding: 10px 12px 24px 12px;
     display: flex;
     flex-direction: column;
     gap: 10px;
-    justify-content: center;
   }
+
+  /* Painel de Edição de Disciplinas (Retrátil) */
+  .editor-panel {
+    background: #fff;
+    border: 1.5px solid #a5b4fc;
+    border-radius: 14px;
+    padding: 11px 13px;
+    box-shadow: 0 3px 10px rgba(79, 70, 229, 0.08);
+    display: none;
+  }
+  .editor-panel.open { display: block; }
+  .editor-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .editor-title { font-size: 13px; font-weight: 900; color: var(--navy-mid); }
+  .area-presets { display: flex; gap: 5px; flex-wrap: wrap; }
+  .area-chip {
+    border: 1px solid #c7d2fe;
+    background: #eef2ff;
+    color: var(--navy-mid);
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 10.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .area-chip:hover { background: var(--indigo); color: #fff; }
+  .editor-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 780px) {
+    .editor-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .edit-disc-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 7px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .edit-disc-card label { font-size: 10px; font-weight: 800; color: var(--indigo); text-transform: uppercase; }
+  .edit-inputs { display: grid; grid-template-columns: 58px 1fr; gap: 5px; }
+  .edit-inputs input {
+    width: 100%;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 5px 7px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .edit-inputs input:focus { outline: none; border-color: var(--indigo); }
 
   /* Grid 2 Colunas */
   .cols-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
+  }
+  .cols-grid.single-col {
+    grid-template-columns: 1fr;
   }
   @media (max-width: 780px) {
     .cols-grid { grid-template-columns: 1fr; }
@@ -92,6 +158,10 @@
   }
   .col-pr1 { border-top: 4px solid #4f46e5; }
   .col-rec { border-top: 4px solid #0284c7; }
+  .col-rec.rec-disabled {
+    border-top-color: #94a3b8;
+    background: #f8fafc;
+  }
 
   .col-head {
     display: flex;
@@ -100,6 +170,7 @@
     padding-bottom: 7px;
     margin-bottom: 8px;
     border-bottom: 1px solid #e2e8f0;
+    gap: 8px;
   }
   .col-title { font-size: 14.5px; font-weight: 900; color: var(--navy); }
   .col-sub { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
@@ -111,11 +182,64 @@
     background: #eef2ff;
     color: var(--navy-mid);
     border: 1px solid #c7d2fe;
+    white-space: nowrap;
   }
   .col-rec .global-badge {
     background: #e0f2fe;
     color: #075985;
     border-color: #bae6fd;
+  }
+
+  /* Botão Switch Ativar/Desativar Recuperação */
+  .rec-toggle-btn {
+    border: 1.5px solid #0284c7;
+    background: #e0f2fe;
+    color: #075985;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .rec-toggle-btn.is-off {
+    border-color: #94a3b8;
+    background: #e2e8f0;
+    color: #334155;
+  }
+  .rec-off-placeholder {
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 28px 16px;
+    text-align: center;
+    background: #ffffff;
+    color: var(--muted);
+    margin: auto 0;
+  }
+  .rec-off-placeholder h3 {
+    font-size: 14.5px;
+    font-weight: 900;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+  .rec-off-placeholder p {
+    font-size: 12.5px;
+    line-height: 1.45;
+    max-width: 360px;
+    margin: 0 auto 12px auto;
+  }
+  .activate-rec-cta {
+    background: var(--cyan);
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
   }
 
   /* Linha de Disciplina */
@@ -186,14 +310,14 @@
   }
   .col-rec .col-foot { background: #e0f2fe; color: #0c4a6e; }
 
-  /* Boletim Final em Linha Única */
+  /* Boletim Final */
   .boletim-bar {
     background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
     color: #fff;
     border-radius: 14px;
     padding: 11px 14px;
     display: grid;
-    grid-template-columns: 210px 1fr;
+    grid-template-columns: 235px 1fr;
     gap: 12px;
     align-items: center;
   }
@@ -218,10 +342,167 @@
     background: rgba(16, 185, 129, 0.22);
     border-color: #34d399;
   }
+  .b-card.needs-rec {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: #f87171;
+  }
   .b-disc { font-size: 11px; font-weight: 800; color: #c7d2fe; display: flex; justify-content: space-between; }
   .b-val { font-size: 20px; font-weight: 900; line-height: 1.15; margin: 2px 0; }
   .b-reason { font-size: 10px; color: #cbd5e1; }
   .b-card.improved .b-reason { color: #6ee7b7; font-weight: 700; }
+  .b-card.needs-rec .b-reason { color: #fca5a5; font-weight: 700; }
+
+  .report-trigger-btn {
+    margin-top: 8px;
+    background: #38bdf8;
+    color: #0f172a;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 11.5px;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .report-trigger-btn:hover { background: #7dd3fc; }
+
+  /* Relatório Explicativo em Linguagem Leiga */
+  .report-card {
+    background: #ffffff;
+    border: 1.5px solid #93c5fd;
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
+  }
+  .report-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .report-header h3 { font-size: 15px; font-weight: 900; color: var(--navy); }
+  .report-btns { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .rep-btn {
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: var(--navy);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.15s, transform 0.08s;
+  }
+  .rep-btn:active { transform: scale(0.97); }
+  .rep-btn.whatsapp {
+    background: #16a34a;
+    border-color: #15803d;
+    color: #fff;
+  }
+  .rep-btn.primary {
+    background: var(--indigo);
+    border-color: var(--indigo);
+    color: #fff;
+  }
+  .rep-btn.copied {
+    background: var(--emerald) !important;
+    border-color: var(--emerald) !important;
+    color: #fff !important;
+  }
+
+  .manual-copy-box {
+    display: none;
+    margin-bottom: 12px;
+    background: #fffbeb;
+    border: 1.5px solid #fcd34d;
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .manual-copy-box.open { display: block; }
+  .manual-copy-box label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #92400e;
+    margin-bottom: 5px;
+  }
+  .manual-copy-box textarea {
+    width: 100%;
+    height: 130px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 8px;
+    font-size: 12px;
+    font-family: inherit;
+    color: var(--navy);
+    background: #fff;
+  }
+
+  .report-sections {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .report-sections.single-sec {
+    grid-template-columns: 1fr;
+  }
+  @media (max-width: 780px) {
+    .report-sections { grid-template-columns: 1fr; }
+  }
+  .rep-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    padding: 11px 12px;
+    font-size: 13px;
+    color: #1e293b;
+    line-height: 1.5;
+  }
+  .rep-box h4 {
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--navy-mid);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .rep-box ul { padding-left: 16px; }
+  .rep-box li { margin-bottom: 5px; }
+  .rep-final-box {
+    grid-column: 1 / -1;
+    background: #ecfdf5;
+    border: 1px solid #6ee7b7;
+    border-radius: 11px;
+    padding: 11px 13px;
+    font-size: 13px;
+    color: #064e3b;
+    line-height: 1.5;
+  }
+  .rep-final-box h4 {
+    font-size: 13.5px;
+    font-weight: 900;
+    color: #065f46;
+    margin-bottom: 5px;
+  }
+  .rep-final-box ul { padding-left: 16px; }
+  .rep-final-box li { margin-bottom: 4px; }
+
+  @media print {
+    .topbar, .editor-panel, .cols-grid, .rep-btn, .manual-copy-box { display: none !important; }
+    body { background: #fff; }
+    .report-card { border: none; box-shadow: none; }
+  }
 </style>
 </head>
 <body>
@@ -229,18 +510,35 @@
 <header class="topbar">
   <div>
     <h1>Simulador de Notas • Correção Flash Multi</h1>
-    <p>Base oficial: teto proporcional (83,3%) + mérito de bloco + prevalência da maior nota</p>
+    <p>Personalize as disciplinas, simule PR1 (com ou sem Recuperação) e gere a explicação</p>
   </div>
-  <div class="presets" id="presetsBar">
-    <button type="button" class="preset-btn" data-preset="alunoD">Ex. Aluno D (BIO 3/3, FIS branco)</button>
-    <button type="button" class="preset-btn" data-preset="alunoF">Ex. Aluno F (Optativa feita)</button>
-    <button type="button" class="preset-btn" data-preset="piorou">Erro na Rec (Nota protegida)</button>
-    <button type="button" class="preset-btn" data-preset="inativa">1 Matéria Inativa</button>
+  <div class="top-actions" id="topActionsBar">
+    <button type="button" class="top-btn highlight" id="toggleEditorBtn">✎ Editar Disciplinas</button>
+    <button type="button" class="top-btn" id="topRecToggleBtn">Recuperação: Ativa</button>
+    <button type="button" class="top-btn" data-preset="alunoD">Ex. Aluno D</button>
+    <button type="button" class="top-btn" data-preset="alunoF">Ex. Aluno F</button>
+    <button type="button" class="top-btn" data-preset="piorou">Erro na Rec</button>
+    <button type="button" class="top-btn" data-preset="inativa">1 Inativa</button>
   </div>
 </header>
 
 <main class="main-wrap" id="appRoot">
-  <div class="cols-grid">
+
+  <!-- PAINEL RETRÁTIL PARA EDITAR AS 4 DISCIPLINAS -->
+  <section class="editor-panel" id="editorPanel">
+    <div class="editor-head">
+      <span class="editor-title">Personalizar Componentes Curriculares (4 blocos de 3 questões)</span>
+      <div class="area-presets" id="areaPresetsBar">
+        <button type="button" class="area-chip" data-area="natureza">Ciências da Natureza (BIO/FIS/MAT/QUI)</button>
+        <button type="button" class="area-chip" data-area="humanas">Ciências Humanas (HIS/GEO/FIL/SOC)</button>
+        <button type="button" class="area-chip" data-area="linguagens">Linguagens (POR/ING/ART/EDF)</button>
+      </div>
+    </div>
+    <div class="editor-grid" id="editorGrid"></div>
+  </section>
+
+  <!-- DUAS COLUNAS: PR1 E RECUPERAÇÃO -->
+  <div class="cols-grid" id="colsGrid">
     <!-- COLUNA 1: PR1 -->
     <section class="col-box col-pr1">
       <div>
@@ -257,14 +555,17 @@
     </section>
 
     <!-- COLUNA 2: RECUPERAÇÃO -->
-    <section class="col-box col-rec">
+    <section class="col-box col-rec" id="recColBox">
       <div>
         <div class="col-head">
           <div>
             <div class="col-sub">Coluna 2 • Recuperação</div>
-            <h2 class="col-title">Recuperação — Acertos e Erros</h2>
+            <h2 class="col-title">Recuperação Paralela</h2>
           </div>
-          <span class="global-badge" id="recGlobalBadge">Geral Rec: 0,0</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="global-badge" id="recGlobalBadge">Geral Rec: 0,0</span>
+            <button type="button" class="rec-toggle-btn" id="colRecToggleBtn">Desativar</button>
+          </div>
         </div>
         <div id="recList"></div>
       </div>
@@ -275,12 +576,36 @@
   <!-- BOLETIM FINAL -->
   <section class="boletim-bar">
     <div>
-      <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#38bdf8;">Boletim Final</div>
-      <div style="font-size:16px;font-weight:900;margin:2px 0;">Maior Nota (PR1 ou Rec)</div>
+      <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#38bdf8;" id="boletimEyebrow">Boletim Final</div>
+      <div style="font-size:16px;font-weight:900;margin:2px 0;" id="boletimMainHeading">Maior Nota (PR1 ou Rec)</div>
       <div style="font-size:11.5px;color:#a7f3d0;font-weight:700;" id="boletimStatusMsg"></div>
+      <button type="button" class="report-trigger-btn" id="scrollReportBtn">↓ Ver Explicação das Notas</button>
     </div>
     <div class="boletim-cards" id="boletimGrid"></div>
   </section>
+
+  <!-- RELATÓRIO EXPLICATIVO EM LINGUAGEM SIMPLES -->
+  <section class="report-card" id="reportSection">
+    <div class="report-header">
+      <div>
+        <h3>Relatório Explicativo: Por que minhas notas ficaram assim?</h3>
+        <span style="font-size:11.5px;color:#475569;">Resumo automático em linguagem simples para o estudante e responsáveis</span>
+      </div>
+      <div class="report-btns">
+        <a href="#" target="_blank" rel="noopener" class="rep-btn whatsapp" id="directWhatsappLink">Enviar no WhatsApp</a>
+        <button type="button" class="rep-btn primary" id="copyReportBtn">Copiar Texto</button>
+        <button type="button" class="rep-btn" onclick="window.print()">Imprimir / PDF</button>
+      </div>
+    </div>
+
+    <div class="manual-copy-box" id="manualCopyBox">
+      <label for="manualCopyTextarea">Seu visualizador de arquivos bloqueou a cópia automática. O texto já está selecionado abaixo — toque em "Copiar" no menu do seu celular:</label>
+      <textarea id="manualCopyTextarea" readonly></textarea>
+    </div>
+
+    <div class="report-sections" id="reportContent"></div>
+  </section>
+
 </main>
 
 <script>
@@ -292,12 +617,14 @@
     { code: 'QUI', name: 'Química' }
   ];
 
-  // pr1: 0, 1, 2, 3 ou 'INATIVA'
-  // rec: 0, 1, 2, 3 ou 'BLANK'
+  // recEnabled: true (com recuperação) | false (apenas PR1, recuperação ainda não ocorreu)
   var state = {
+    recEnabled: true,
     pr1: [3, 2, 1, 1],
     rec: [0, 'BLANK', 2, 2]
   };
+
+  var latestWhatsappText = '';
 
   function round1(n) {
     return Math.round(n * 10) / 10;
@@ -307,7 +634,14 @@
     return round1(n).toFixed(1).replace('.', ',');
   }
 
-  // Regra idêntica ao app Correção Flash Multi
+  function escHtml(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
   function getTopHitsForQ(q) {
     if (q === 12) return 10;
     if (q === 9) return 8;
@@ -389,22 +723,32 @@
 
     var topHitsRec = getTopHitsForQ(validQ);
     var generalRec = topHitsRec > 0 ? round1(Math.min((validHits / topHitsRec) * 10.0, 10.0)) : 0.0;
+    var recBlockGrades = [];
     var recDisplayGrades = [];
     var finalGrades = [];
 
     for (var b3 = 0; b3 < 4; b3++) {
       if (areaBlocked[b3]) {
+        recBlockGrades.push(null);
         recDisplayGrades.push(null);
         finalGrades.push(null);
+      } else if (!state.recEnabled) {
+        // Recuperação desativada (ainda não aconteceu)
+        recBlockGrades.push(null);
+        recDisplayGrades.push(null);
+        finalGrades.push(reg.finalGrades[b3]);
       } else if (locked[b3]) {
+        recBlockGrades.push(null);
         recDisplayGrades.push(null);
         finalGrades.push(10.0);
       } else if (optionalBlank[b3]) {
+        recBlockGrades.push(null);
         recDisplayGrades.push(null);
         finalGrades.push(reg.finalGrades[b3]);
       } else {
         var hRec = typeof state.rec[b3] === 'number' ? state.rec[b3] : 0;
         var blockRec = round1((hRec / 3) * 10);
+        recBlockGrades.push(blockRec);
         var recPure = round1(Math.max(generalRec, blockRec));
         recDisplayGrades.push(recPure);
         finalGrades.push(round1(Math.max(reg.finalGrades[b3], recPure)));
@@ -421,6 +765,7 @@
       validQ: validQ,
       topHitsRec: topHitsRec,
       generalRec: generalRec,
+      recBlockGrades: recBlockGrades,
       recDisplayGrades: recDisplayGrades,
       finalGrades: finalGrades
     };
@@ -437,9 +782,280 @@
     }
   }
 
+  function renderEditor() {
+    var html = '';
+    for (var i = 0; i < 4; i++) {
+      var qStart = i * 3 + 1;
+      var qEnd = qStart + 2;
+      var qRange = 'Bloco ' + (i + 1) + ' (Q' + (qStart < 10 ? '0' : '') + qStart + '–Q' + (qEnd < 10 ? '0' : '') + qEnd + ')';
+      html += '<div class="edit-disc-card">'
+        + '<label>' + qRange + '</label>'
+        + '<div class="edit-inputs">'
+        +   '<input type="text" maxlength="4" value="' + escHtml(DISCS[i].code) + '" data-edit-idx="' + i + '" data-edit-field="code" placeholder="SIGLA" style="text-transform:uppercase;text-align:center;">'
+        +   '<input type="text" maxlength="24" value="' + escHtml(DISCS[i].name) + '" data-edit-idx="' + i + '" data-edit-field="name" placeholder="Nome da matéria">'
+        + '</div>'
+        + '</div>';
+    }
+    document.getElementById('editorGrid').innerHTML = html;
+  }
+
+  function buildPlainLanguageReport(reg, rec) {
+    var waLines = [];
+    waLines.push(state.recEnabled
+      ? '*RESUMO EXPLICATIVO DAS NOTAS (PR1 E RECUPERAÇÃO)*'
+      : '*RESUMO EXPLICATIVO DAS NOTAS (ETAPA REGULAR • PR1)*');
+    waLines.push('');
+
+    // 1. Explicação da PR1
+    var pr1Text = '';
+    waLines.push('*1. COMO FOI CALCULADA A PR1*');
+    if (reg.activeQ === 0) {
+      pr1Text = '<p>Nenhuma disciplina foi ativada na PR1.</p>';
+      waLines.push('Nenhuma disciplina ativada na PR1.');
+    } else {
+      var ptPr1 = (10.0 / reg.topHits).toFixed(2).replace('.', ',');
+      pr1Text += '<p>Na <strong>PR1</strong>, a prova teve <strong>' + reg.activeQ + ' questões ativas</strong>. '
+        + 'Para incentivar o desempenho geral, o sistema dá nota máxima (<strong>10,0</strong>) para quem acerta <strong>' + reg.topHits + ' de ' + reg.activeQ + ' questões</strong> '
+        + '(cada acerto vale <strong>' + ptPr1 + ' pontos</strong>).</p>'
+        + '<p style="margin-top:6px;">Como você acertou <strong>' + reg.totalHits + ' questões no total</strong>, sua <strong>Nota Geral da PR1 foi ' + fmt(reg.generalGrade) + '</strong>. '
+        + 'Depois disso, o sistema compara essa Nota Geral com a sua nota individual em cada matéria e sempre fica com a <strong>maior das duas</strong>:</p>'
+        + '<ul style="margin-top:6px;">';
+
+      waLines.push('• Prova com ' + reg.activeQ + ' questões ativas (teto 10,0 com ' + reg.topHits + ' acertos; cada acerto vale ' + ptPr1 + ' pts).');
+      waLines.push('• Total de acertos: ' + reg.totalHits + '/' + reg.activeQ + ' → Nota Geral PR1: *' + fmt(reg.generalGrade) + '*.');
+
+      for (var i = 0; i < 4; i++) {
+        var d = DISCS[i];
+        if (state.pr1[i] === 'INATIVA') {
+          pr1Text += '<li><strong>' + escHtml(d.name) + ':</strong> não teve questões nesta prova (área inativa).</li>';
+          waLines.push('• ' + d.name + ': Área inativa (sem questões).');
+        } else {
+          var h = state.pr1[i];
+          var bg = reg.blockGrades[i];
+          var fg = reg.finalGrades[i];
+          if (bg > reg.generalGrade) {
+            pr1Text += '<li><strong>' + escHtml(d.name) + ' (' + h + '/3 acertos):</strong> sua nota só nessa matéria foi <strong>' + fmt(bg) + '</strong>, maior que a Nota Geral (' + fmt(reg.generalGrade) + '). Prevaleceu o seu mérito na matéria: <strong>' + fmt(fg) + '</strong>.</li>';
+            waLines.push('• ' + d.name + ' (' + h + '/3): Nota do bloco (' + fmt(bg) + ') superou a Nota Geral (' + fmt(reg.generalGrade) + ') → PR1 = *' + fmt(fg) + '*.');
+          } else if (reg.generalGrade > bg) {
+            pr1Text += '<li><strong>' + escHtml(d.name) + ' (' + h + '/3 acertos):</strong> só nessa matéria sua nota seria ' + fmt(bg) + ', mas a sua Nota Geral (<strong>' + fmt(reg.generalGrade) + '</strong>) puxou essa nota para cima: <strong>' + fmt(fg) + '</strong>.</li>';
+            waLines.push('• ' + d.name + ' (' + h + '/3): Nota isolada seria ' + fmt(bg) + ', mas a Nota Geral (' + fmt(reg.generalGrade) + ') subiu a nota → PR1 = *' + fmt(fg) + '*.');
+          } else {
+            pr1Text += '<li><strong>' + escHtml(d.name) + ' (' + h + '/3 acertos):</strong> tanto a nota da matéria quanto a Nota Geral deram <strong>' + fmt(fg) + '</strong>.</li>';
+            waLines.push('• ' + d.name + ' (' + h + '/3): PR1 = *' + fmt(fg) + '*.');
+          }
+        }
+      }
+      pr1Text += '</ul>';
+    }
+
+    // Caso a Recuperação esteja DESATIVADA (ainda não ocorreu)
+    if (!state.recEnabled) {
+      waLines.push('');
+      waLines.push('*2. SITUAÇÃO PARA A RECUPERAÇÃO PARALELA (AINDA NÃO REALIZADA)*');
+      var statusListHtml = '<ul>';
+      for (var k0 = 0; k0 < 4; k0++) {
+        var dk0 = DISCS[k0];
+        var g0 = reg.finalGrades[k0];
+        if (g0 === null) {
+          statusListHtml += '<li><strong>' + escHtml(dk0.name) + ':</strong> área inativa (sem avaliação).</li>';
+          continue;
+        }
+        if (g0 >= 10.0) {
+          statusListHtml += '<li><strong>' + escHtml(dk0.name) + ' → Nota PR1 ' + fmt(g0) + ':</strong> <strong>Dispensado com nota máxima!</strong> Esta disciplina ficará travada em 10,0 na recuperação.</li>';
+          waLines.push('🏆 *' + dk0.name + ': ' + fmt(g0) + '* (Nota máxima garantida — não fará recuperação)');
+        } else if (g0 >= 6.0) {
+          statusListHtml += '<li><strong>' + escHtml(dk0.name) + ' → Nota PR1 ' + fmt(g0) + ':</strong> <strong>Aprovado (Acima da média 6,0).</strong> Na recuperação, fazer este bloco será <strong>optativo</strong> (se deixar em branco, mantém ' + fmt(g0) + '; se fizer e for pior, também mantém ' + fmt(g0) + ').</li>';
+          waLines.push('✅ *' + dk0.name + ': ' + fmt(g0) + '* (Aprovado — recuperação opcional para tentar subir)');
+        } else {
+          statusListHtml += '<li><strong>' + escHtml(dk0.name) + ' → Nota PR1 ' + fmt(g0) + ':</strong> <strong>Em Recuperação Obrigatória (abaixo de 6,0).</strong> Você deverá responder este bloco na recuperação para buscar a média.</li>';
+          waLines.push('⚠️ *' + dk0.name + ': ' + fmt(g0) + '* (Ficou abaixo de 6,0 — fará recuperação obrigatória)');
+        }
+      }
+      statusListHtml += '</ul>';
+
+      latestWhatsappText = waLines.join('\n');
+      var waLink0 = document.getElementById('directWhatsappLink');
+      if (waLink0) waLink0.href = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(latestWhatsappText);
+      var manualTa0 = document.getElementById('manualCopyTextarea');
+      if (manualTa0) manualTa0.value = latestWhatsappText;
+
+      var repSec0 = document.getElementById('reportContent');
+      repSec0.classList.add('single-sec');
+      repSec0.innerHTML =
+        '<div class="rep-box"><h4>1. Como foi calculada a sua nota da PR1</h4>' + pr1Text + '</div>'
+        + '<div class="rep-final-box"><h4>2. Situação Atual e Próximos Passos (Recuperação ainda não aplicada)</h4>' + statusListHtml + '</div>';
+      return;
+    }
+
+    // Caso a Recuperação esteja ATIVA
+    document.getElementById('reportContent').classList.remove('single-sec');
+    waLines.push('');
+    waLines.push('*2. COMO FOI CALCULADA A RECUPERAÇÃO*');
+
+    var recText = '';
+    if (rec.validQ === 0) {
+      recText = '<p>Você não precisou disputar nenhuma questão na Recuperação (todas as matérias ativas já estavam com nota 10,0 ou foram deixadas em branco por já estarem acima da média 6,0). Por isso, suas notas da PR1 foram mantidas integralmente.</p>';
+      waLines.push('• Nenhuma questão disputada na recuperação (matérias já com 10,0 ou deixadas em branco por já estarem na média). Notas da PR1 mantidas.');
+    } else {
+      var ptRec = (10.0 / rec.topHitsRec).toFixed(2).replace('.', ',');
+      recText += '<p>Na <strong>Recuperação Paralela</strong>, você disputou <strong>' + rec.validQ + ' questões válidas</strong> '
+        + '(as matérias em que você já tinha 10,0 ou que optou por deixar em branco não entram na conta). '
+        + 'Com ' + rec.validQ + ' questões em disputa, cada acerto passou a valer <strong>' + ptRec + ' pontos</strong> e o teto para nota 10,0 ficou em <strong>' + rec.topHitsRec + ' de ' + rec.validQ + ' acertos</strong>.</p>'
+        + '<p style="margin-top:6px;">Você acertou <strong>' + rec.validHits + ' questões válidas</strong>, alcançando <strong>Nota Geral da Recuperação = ' + fmt(rec.generalRec) + '</strong>:</p>'
+        + '<ul style="margin-top:6px;">';
+
+      waLines.push('• Questões válidas disputadas: ' + rec.validQ + 'Q (teto 10,0 com ' + rec.topHitsRec + ' acertos; cada acerto vale ' + ptRec + ' pts).');
+      waLines.push('• Acertos na Recuperação: ' + rec.validHits + '/' + rec.validQ + ' → Nota Geral Rec: *' + fmt(rec.generalRec) + '*.');
+
+      for (var j = 0; j < 4; j++) {
+        var dj = DISCS[j];
+        if (rec.areaBlocked[j]) {
+          recText += '<li><strong>' + escHtml(dj.name) + ':</strong> área inativa (sem questões).</li>';
+        } else if (rec.locked[j]) {
+          recText += '<li><strong>' + escHtml(dj.name) + ':</strong> <strong>travada em 10,0</strong> porque você já havia conquistado a nota máxima na PR1.</li>';
+          waLines.push('• ' + dj.name + ': Travada em 10,0 (já havia gabaritado na PR1).');
+        } else if (rec.optionalBlank[j]) {
+          recText += '<li><strong>' + escHtml(dj.name) + ':</strong> você já tinha ' + fmt(reg.finalGrades[j]) + ' na PR1 e optou por deixar em branco — a nota foi preservada e não prejudicou as outras matérias.</li>';
+          waLines.push('• ' + dj.name + ': Deixada em branco (optativa) → manteve ' + fmt(reg.finalGrades[j]) + ' sem afetar as outras.');
+        } else {
+          var hr = state.rec[j];
+          var br = rec.recBlockGrades[j];
+          var dr = rec.recDisplayGrades[j];
+          if (br > rec.generalRec) {
+            recText += '<li><strong>' + escHtml(dj.name) + ' (' + hr + '/3 acertos):</strong> sua nota isolada no bloco foi <strong>' + fmt(br) + '</strong>, superando a Nota Geral da Recuperação (' + fmt(rec.generalRec) + '). Nota obtida na recuperação: <strong>' + fmt(dr) + '</strong>.</li>';
+            waLines.push('• ' + dj.name + ' (' + hr + '/3): Nota isolada (' + fmt(br) + ') superou a Geral Rec (' + fmt(rec.generalRec) + ') → Rec = *' + fmt(dr) + '*.');
+          } else if (rec.generalRec > br) {
+            recText += '<li><strong>' + escHtml(dj.name) + ' (' + hr + '/3 acertos):</strong> a nota isolada seria ' + fmt(br) + ', mas a Nota Geral da Recuperação (<strong>' + fmt(rec.generalRec) + '</strong>) elevou sua nota na recuperação para <strong>' + fmt(dr) + '</strong>.</li>';
+            waLines.push('• ' + dj.name + ' (' + hr + '/3): Nota Geral Rec (' + fmt(rec.generalRec) + ') elevou o bloco (' + fmt(br) + ') → Rec = *' + fmt(dr) + '*.');
+          } else {
+            recText += '<li><strong>' + escHtml(dj.name) + ' (' + hr + '/3 acertos):</strong> nota obtida na recuperação: <strong>' + fmt(dr) + '</strong>.</li>';
+            waLines.push('• ' + dj.name + ' (' + hr + '/3): Rec = *' + fmt(dr) + '*.');
+          }
+        }
+      }
+      recText += '</ul>';
+    }
+
+    waLines.push('');
+    waLines.push('*3. RESULTADO DEFINITIVO NO BOLETIM (PREVALECE A MAIOR NOTA)*');
+
+    var finalText = '<ul>';
+    for (var k = 0; k < 4; k++) {
+      var dk = DISCS[k];
+      var g1 = reg.finalGrades[k];
+      var g2 = rec.finalGrades[k];
+      if (g1 === null) {
+        finalText += '<li><strong>' + escHtml(dk.name) + ':</strong> sem avaliação nesta etapa.</li>';
+        continue;
+      }
+      var rOnly = rec.recDisplayGrades[k];
+      if (rec.locked[k]) {
+        finalText += '<li><strong>' + escHtml(dk.name) + ' → Nota Final 10,0:</strong> garantida desde a PR1.</li>';
+        waLines.push('✅ *' + dk.name + ': 10,0* (garantida na PR1)');
+      } else if (rec.optionalBlank[k]) {
+        finalText += '<li><strong>' + escHtml(dk.name) + ' → Nota Final ' + fmt(g2) + ':</strong> mantida da PR1 por dispensa facultativa em branco.</li>';
+        waLines.push('✅ *' + dk.name + ': ' + fmt(g2) + '* (mantida da PR1)');
+      } else if (g2 > g1) {
+        finalText += '<li><strong>' + escHtml(dk.name) + ' → Nota Final ' + fmt(g2) + ':</strong> <strong>subiu!</strong> Você tinha ' + fmt(g1) + ' na PR1 e fez ' + fmt(g2) + ' na Recuperação.</li>';
+        waLines.push('📈 *' + dk.name + ': ' + fmt(g2) + '* (subiu! Era ' + fmt(g1) + ' na PR1)');
+      } else if (rOnly !== null && rOnly < g1) {
+        finalText += '<li><strong>' + escHtml(dk.name) + ' → Nota Final ' + fmt(g2) + ':</strong> <strong>nota protegida!</strong> Na Recuperação você fez ' + fmt(rOnly) + ', mas como sempre vale a maior nota, permaneceu o seu <strong>' + fmt(g1) + '</strong> da PR1.</li>';
+        waLines.push('🛡️ *' + dk.name + ': ' + fmt(g2) + '* (nota da PR1 protegida; na Rec fez ' + fmt(rOnly) + ')');
+      } else {
+        finalText += '<li><strong>' + escHtml(dk.name) + ' → Nota Final ' + fmt(g2) + ':</strong> manteve a mesma pontuação (' + fmt(g1) + ').</li>';
+        waLines.push('✅ *' + dk.name + ': ' + fmt(g2) + '* (manteve ' + fmt(g1) + ')');
+      }
+    }
+    finalText += '</ul>';
+
+    latestWhatsappText = waLines.join('\n');
+
+    var waLink = document.getElementById('directWhatsappLink');
+    if (waLink) {
+      waLink.href = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(latestWhatsappText);
+    }
+
+    var manualTa = document.getElementById('manualCopyTextarea');
+    if (manualTa) {
+      manualTa.value = latestWhatsappText;
+    }
+
+    document.getElementById('reportContent').innerHTML =
+      '<div class="rep-box"><h4>1. Como foi calculada a nota da PR1</h4>' + pr1Text + '</div>'
+      + '<div class="rep-box"><h4>2. Como foi calculada a Recuperação</h4>' + recText + '</div>'
+      + '<div class="rep-final-box"><h4>3. Resultado Definitivo no Boletim (Prevalece sempre a maior nota)</h4>' + finalText + '</div>';
+  }
+
+  function showManualCopyFallback() {
+    var box = document.getElementById('manualCopyBox');
+    var ta = document.getElementById('manualCopyTextarea');
+    box.classList.add('open');
+    ta.value = latestWhatsappText;
+    ta.focus();
+    ta.select();
+    try { ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+  }
+
+  function copyTextRobust(text, onDone) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function() {
+        onDone(true);
+      }).catch(function() {
+        fallbackCopy(text, onDone);
+      });
+    } else {
+      fallbackCopy(text, onDone);
+    }
+  }
+
+  function fallbackCopy(text, onDone) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '0';
+      ta.style.opacity = '0.01';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      onDone(Boolean(ok));
+    } catch (err) {
+      onDone(false);
+    }
+  }
+
+  function toggleRecoveryMode() {
+    state.recEnabled = !state.recEnabled;
+    render();
+  }
+
   function render() {
     var reg = calcRegular();
     var rec = calcRecovery(reg);
+
+    // Atualiza controles visuais de ativar/desativar recuperação
+    var topRecBtn = document.getElementById('topRecToggleBtn');
+    var colRecBtn = document.getElementById('colRecToggleBtn');
+    var recColBox = document.getElementById('recColBox');
+
+    if (state.recEnabled) {
+      topRecBtn.textContent = 'Recuperação: Ativa';
+      topRecBtn.style.background = 'rgba(56, 189, 248, 0.25)';
+      colRecBtn.textContent = 'Desativar';
+      colRecBtn.classList.remove('is-off');
+      recColBox.classList.remove('rec-disabled');
+    } else {
+      topRecBtn.textContent = 'Recuperação: Desativada';
+      topRecBtn.style.background = 'rgba(255, 255, 255, 0.1)';
+      colRecBtn.textContent = 'Ativar';
+      colRecBtn.classList.add('is-off');
+      recColBox.classList.add('rec-disabled');
+    }
 
     // Coluna 1: PR1
     document.getElementById('pr1GlobalBadge').textContent = reg.activeQ > 0
@@ -473,7 +1089,7 @@
       btns += '</div>';
 
       pr1Html += '<div class="disc-item ' + (isInact ? 'inactive' : 'active') + '">'
-        + '<div class="disc-row-top"><span class="disc-label">' + d.code + ' <small>(' + d.name + ')</small></span>' + badge + '</div>'
+        + '<div class="disc-row-top"><span class="disc-label">' + escHtml(d.code) + ' <small>(' + escHtml(d.name) + ')</small></span>' + badge + '</div>'
         + btns + '</div>';
     }
     document.getElementById('pr1List').innerHTML = pr1Html;
@@ -482,72 +1098,84 @@
       ? ('Total PR1: <strong>' + reg.totalHits + ' acertos</strong> e <strong>' + (reg.activeQ - reg.totalHits) + ' erros</strong> em ' + reg.activeQ + ' questões (Teto 10,0 com ' + reg.topHits + '/' + reg.activeQ + ').')
       : 'Selecione pelo menos uma disciplina ativa.';
 
-    // Coluna 2: Recuperação
-    document.getElementById('recGlobalBadge').textContent = rec.validQ > 0
-      ? ('Geral Rec: ' + fmt(rec.generalRec))
-      : 'Nenhum bloco aberto';
-
-    var recHtml = '';
-    for (var j = 0; j < 4; j++) {
-      var dj = DISCS[j];
-      if (rec.areaBlocked[j]) {
-        recHtml += '<div class="disc-item inactive">'
-          + '<div class="disc-row-top"><span class="disc-label">' + dj.code + ' <small>(' + dj.name + ')</small></span><span class="tag tag-inact">Área Inativa</span></div>'
-          + '<div style="font-size:11px;color:#475569;">Bloqueada na PR1 (não entra na recuperação).</div>'
-          + '</div>';
-        continue;
-      }
-      if (rec.locked[j]) {
-        recHtml += '<div class="disc-item locked">'
-          + '<div class="disc-row-top"><span class="disc-label">' + dj.code + ' <small>(' + dj.name + ')</small></span><span class="tag tag-lock">Travada (10,0)</span></div>'
-          + '<div style="font-size:11px;color:#92400e;">Já conquistou 10,0 na PR1. Sai da conta de Q_válidas.</div>'
-          + '</div>';
-        continue;
-      }
-
-      var isOpt = rec.optional[j];
-      var curR = state.rec[j];
-      var rBadge = '';
-      if (isOpt && curR === 'BLANK') {
-        rBadge = '<span class="tag tag-opt">Em branco (Mantém ' + fmt(reg.finalGrades[j]) + ')</span>';
-      } else {
-        var rVal = rec.recDisplayGrades[j];
-        var rCls = rVal >= 6.0 ? 'tag-pass' : 'tag-fail';
-        rBadge = '<span class="tag ' + rCls + '">Rec: ' + fmt(rVal) + '</span>';
-      }
-
-      var rBtns = '<div class="' + (isOpt ? 'btn-row-opt' : 'btn-row-mand') + '">';
-      if (isOpt) {
-        var bCls = curR === 'BLANK' ? ' on-blank' : '';
-        rBtns += '<button type="button" class="qbtn' + bCls + '" data-stage="rec" data-idx="' + j + '" data-val="BLANK">'
-          + 'Branco<small>Não fazer</small></button>';
-      }
-      for (var hr = 0; hr <= 3; hr++) {
-        var er = 3 - hr;
-        var rClsBtn = curR === hr ? ' on-rec' : '';
-        rBtns += '<button type="button" class="qbtn' + rClsBtn + '" data-stage="rec" data-idx="' + j + '" data-val="' + hr + '">'
-          + hr + ' ac.<small>' + er + ' err.</small></button>';
-      }
-      rBtns += '</div>';
-
-      recHtml += '<div class="disc-item active">'
-        + '<div class="disc-row-top"><span class="disc-label">' + dj.code + ' <small>(' + (isOpt ? 'Optativa' : 'Obrigatória') + ')</small></span>' + rBadge + '</div>'
-        + rBtns + '</div>';
-    }
-    document.getElementById('recList').innerHTML = recHtml;
-
-    if (rec.validQ > 0) {
-      var pt = (10.0 / rec.topHitsRec).toFixed(2).replace('.', ',');
-      document.getElementById('recFoot').innerHTML =
-        'Válidas: <strong>' + rec.validHits + ' acertos</strong> e <strong>' + (rec.validQ - rec.validHits) + ' erros</strong> em ' + rec.validQ + 'Q (' + pt + ' pt/acerto | Teto ' + rec.topHitsRec + '/' + rec.validQ + ').';
+    // Coluna 2: Recuperação (Ativa vs. Desativada)
+    if (!state.recEnabled) {
+      document.getElementById('recGlobalBadge').textContent = 'Não realizada';
+      document.getElementById('recList').innerHTML =
+        '<div class="rec-off-placeholder">'
+        + '<h3>Recuperação Paralela Desativada</h3>'
+        + '<p>Use este modo quando a recuperação ainda não aconteceu e você quer analisar apenas o resultado da <strong>PR1</strong> e quais matérias precisariam de recuperação.</p>'
+        + '<button type="button" class="activate-rec-cta" id="ctaEnableRecBtn">Ativar Simulação da Recuperação</button>'
+        + '</div>';
+      document.getElementById('recFoot').innerHTML = 'Exibindo apenas as notas conquistadas na etapa regular (PR1).';
     } else {
-      document.getElementById('recFoot').innerHTML = 'Nenhuma questão disputada — notas da PR1 preservadas.';
+      document.getElementById('recGlobalBadge').textContent = rec.validQ > 0
+        ? ('Geral Rec: ' + fmt(rec.generalRec))
+        : 'Nenhum bloco aberto';
+
+      var recHtml = '';
+      for (var j = 0; j < 4; j++) {
+        var dj = DISCS[j];
+        if (rec.areaBlocked[j]) {
+          recHtml += '<div class="disc-item inactive">'
+            + '<div class="disc-row-top"><span class="disc-label">' + escHtml(dj.code) + ' <small>(' + escHtml(dj.name) + ')</small></span><span class="tag tag-inact">Área Inativa</span></div>'
+            + '<div style="font-size:11px;color:#475569;">Bloqueada na PR1 (não entra na recuperação).</div>'
+            + '</div>';
+          continue;
+        }
+        if (rec.locked[j]) {
+          recHtml += '<div class="disc-item locked">'
+            + '<div class="disc-row-top"><span class="disc-label">' + escHtml(dj.code) + ' <small>(' + escHtml(dj.name) + ')</small></span><span class="tag tag-lock">Travada (10,0)</span></div>'
+            + '<div style="font-size:11px;color:#92400e;">Já conquistou 10,0 na PR1. Sai da conta de Q_válidas.</div>'
+            + '</div>';
+          continue;
+        }
+
+        var isOpt = rec.optional[j];
+        var curR = state.rec[j];
+        var rBadge = '';
+        if (isOpt && curR === 'BLANK') {
+          rBadge = '<span class="tag tag-opt">Em branco (Mantém ' + fmt(reg.finalGrades[j]) + ')</span>';
+        } else {
+          var rVal = rec.recDisplayGrades[j];
+          var rCls = rVal >= 6.0 ? 'tag-pass' : 'tag-fail';
+          rBadge = '<span class="tag ' + rCls + '">Rec: ' + fmt(rVal) + '</span>';
+        }
+
+        var rBtns = '<div class="' + (isOpt ? 'btn-row-opt' : 'btn-row-mand') + '">';
+        if (isOpt) {
+          var bCls = curR === 'BLANK' ? ' on-blank' : '';
+          rBtns += '<button type="button" class="qbtn' + bCls + '" data-stage="rec" data-idx="' + j + '" data-val="BLANK">'
+            + 'Branco<small>Não fazer</small></button>';
+        }
+        for (var hr = 0; hr <= 3; hr++) {
+          var er = 3 - hr;
+          var rClsBtn = curR === hr ? ' on-rec' : '';
+          rBtns += '<button type="button" class="qbtn' + rClsBtn + '" data-stage="rec" data-idx="' + j + '" data-val="' + hr + '">'
+            + hr + ' ac.<small>' + er + ' err.</small></button>';
+        }
+        rBtns += '</div>';
+
+        recHtml += '<div class="disc-item active">'
+          + '<div class="disc-row-top"><span class="disc-label">' + escHtml(dj.code) + ' <small>(' + escHtml(dj.name) + ' • ' + (isOpt ? 'Optativa' : 'Obrigatória') + ')</small></span>' + rBadge + '</div>'
+          + rBtns + '</div>';
+      }
+      document.getElementById('recList').innerHTML = recHtml;
+
+      if (rec.validQ > 0) {
+        var pt = (10.0 / rec.topHitsRec).toFixed(2).replace('.', ',');
+        document.getElementById('recFoot').innerHTML =
+          'Válidas: <strong>' + rec.validHits + ' acertos</strong> e <strong>' + (rec.validQ - rec.validHits) + ' erros</strong> em ' + rec.validQ + 'Q (' + pt + ' pt/acerto | Teto ' + rec.topHitsRec + '/' + rec.validQ + ').';
+      } else {
+        document.getElementById('recFoot').innerHTML = 'Nenhuma questão disputada — notas da PR1 preservadas.';
+      }
     }
 
     // Boletim Final
     var bHtml = '';
     var upCount = 0;
     var protCount = 0;
+    var needRecCount = 0;
 
     for (var k = 0; k < 4; k++) {
       var dk = DISCS[k];
@@ -555,40 +1183,68 @@
       var g2 = rec.finalGrades[k];
 
       if (g1 === null) {
-        bHtml += '<div class="b-card"><div class="b-disc"><span>' + dk.code + '</span><span>Inativa</span></div>'
+        bHtml += '<div class="b-card"><div class="b-disc"><span>' + escHtml(dk.code) + '</span><span>Inativa</span></div>'
           + '<div class="b-val" style="color:#94a3b8;font-size:16px;">—</div><div class="b-reason">Sem nota</div></div>';
         continue;
       }
 
-      var up = g2 > g1;
-      var recOnly = rec.recDisplayGrades[k];
-      var prot = (!up && recOnly !== null && recOnly < g1);
-      if (up) upCount++;
-      if (prot) protCount++;
+      if (!state.recEnabled) {
+        var isLow = g1 < 6.0;
+        if (isLow) needRecCount++;
+        var pr1Reason = g1 >= 10.0 ? 'Nota máxima (10,0)' : (isLow ? '⚠️ Fará recuperação' : '✓ Aprovado na PR1');
+        bHtml += '<div class="b-card' + (isLow ? ' needs-rec' : (g1 >= 10.0 ? ' improved' : '')) + '">'
+          + '<div class="b-disc"><span>' + escHtml(dk.code) + '</span><span>PR1</span></div>'
+          + '<div class="b-val">' + fmt(g1) + '</div>'
+          + '<div class="b-reason">' + pr1Reason + '</div>'
+          + '</div>';
+      } else {
+        var up = g2 > g1;
+        var recOnly = rec.recDisplayGrades[k];
+        var prot = (!up && recOnly !== null && recOnly < g1);
+        if (up) upCount++;
+        if (prot) protCount++;
 
-      var reason = 'Mantida da PR1';
-      if (rec.locked[k]) reason = 'Travada em 10,0';
-      else if (up) reason = '▲ Subiu (era ' + fmt(g1) + ')';
-      else if (prot) reason = '✓ PR1 (' + fmt(g1) + ') protegida';
-      else if (rec.optionalBlank[k]) reason = 'Em branco (mantida)';
+        var reason = 'Mantida da PR1';
+        if (rec.locked[k]) reason = 'Travada em 10,0';
+        else if (up) reason = '▲ Subiu (era ' + fmt(g1) + ')';
+        else if (prot) reason = '✓ PR1 (' + fmt(g1) + ') protegida';
+        else if (rec.optionalBlank[k]) reason = 'Em branco (mantida)';
 
-      bHtml += '<div class="b-card' + (up ? ' improved' : '') + '">'
-        + '<div class="b-disc"><span>' + dk.code + '</span><span>PR1: ' + fmt(g1) + '</span></div>'
-        + '<div class="b-val">' + fmt(g2) + '</div>'
-        + '<div class="b-reason">' + reason + '</div>'
-        + '</div>';
+        bHtml += '<div class="b-card' + (up ? ' improved' : '') + '">'
+          + '<div class="b-disc"><span>' + escHtml(dk.code) + '</span><span>PR1: ' + fmt(g1) + '</span></div>'
+          + '<div class="b-val">' + fmt(g2) + '</div>'
+          + '<div class="b-reason">' + reason + '</div>'
+          + '</div>';
+      }
     }
     document.getElementById('boletimGrid').innerHTML = bHtml;
 
-    var stMsg = 'Nenhuma nota diminui na recuperação.';
-    if (upCount > 0 && protCount > 0) stMsg = '▲ Subiu em ' + upCount + ' e protegeu ' + protCount + ' nota(s)!';
-    else if (upCount > 0) stMsg = '▲ Subiu em ' + upCount + ' disciplina(s)!';
-    else if (protCount > 0) stMsg = '✓ Notas anteriores protegidas!';
-    document.getElementById('boletimStatusMsg').textContent = stMsg;
+    if (!state.recEnabled) {
+      document.getElementById('boletimEyebrow').textContent = 'Resultado Parcial • Apenas PR1';
+      document.getElementById('boletimMainHeading').textContent = 'Notas da Etapa Regular';
+      document.getElementById('boletimStatusMsg').textContent = needRecCount > 0
+        ? ('⚠️ ' + needRecCount + ' matéria(s) abaixo de 6,0 para recuperar.')
+        : '✓ Aprovado em todas as disciplinas ativas!';
+    } else {
+      document.getElementById('boletimEyebrow').textContent = 'Boletim Final';
+      document.getElementById('boletimMainHeading').textContent = 'Maior Nota (PR1 ou Rec)';
+      var stMsg = 'Nenhuma nota diminui na recuperação.';
+      if (upCount > 0 && protCount > 0) stMsg = '▲ Subiu em ' + upCount + ' e protegeu ' + protCount + ' nota(s)!';
+      else if (upCount > 0) stMsg = '▲ Subiu em ' + upCount + ' disciplina(s)!';
+      else if (protCount > 0) stMsg = '✓ Notas anteriores protegidas!';
+      document.getElementById('boletimStatusMsg').textContent = stMsg;
+    }
+
+    buildPlainLanguageReport(reg, rec);
   }
 
-  // Event Delegation (100% imune a erros de aspas)
+  // Eventos de clique nos botões de acertos/erros e CTA de ativar recuperação
   document.getElementById('appRoot').addEventListener('click', function(e) {
+    if (e.target && e.target.id === 'ctaEnableRecBtn') {
+      toggleRecoveryMode();
+      return;
+    }
+
     var btn = e.target.closest('button[data-stage]');
     if (!btn) return;
     var stage = btn.getAttribute('data-stage');
@@ -612,9 +1268,89 @@
     render();
   });
 
-  document.getElementById('presetsBar').addEventListener('click', function(e) {
+  // Botões de alternar recuperação (no topo e no cabeçalho da coluna 2)
+  document.getElementById('topRecToggleBtn').addEventListener('click', toggleRecoveryMode);
+  document.getElementById('colRecToggleBtn').addEventListener('click', toggleRecoveryMode);
+
+  // Edição em tempo real dos nomes/siglas das disciplinas
+  document.getElementById('editorGrid').addEventListener('input', function(e) {
+    var inp = e.target;
+    if (!inp.hasAttribute('data-edit-idx')) return;
+    var idx = parseInt(inp.getAttribute('data-edit-idx'), 10);
+    var field = inp.getAttribute('data-edit-field');
+    if (field === 'code') {
+      DISCS[idx].code = inp.value.toUpperCase() || ('D' + (idx + 1));
+    } else if (field === 'name') {
+      DISCS[idx].name = inp.value || ('Disciplina ' + (idx + 1));
+    }
+    render();
+  });
+
+  // Presets de áreas do conhecimento
+  document.getElementById('areaPresetsBar').addEventListener('click', function(e) {
+    var chip = e.target.closest('button[data-area]');
+    if (!chip) return;
+    var area = chip.getAttribute('data-area');
+    if (area === 'natureza') {
+      DISCS = [
+        { code: 'BIO', name: 'Biologia' },
+        { code: 'FIS', name: 'Física' },
+        { code: 'MAT', name: 'Matemática' },
+        { code: 'QUI', name: 'Química' }
+      ];
+    } else if (area === 'humanas') {
+      DISCS = [
+        { code: 'HIS', name: 'História' },
+        { code: 'GEO', name: 'Geografia' },
+        { code: 'FIL', name: 'Filosofia' },
+        { code: 'SOC', name: 'Sociologia' }
+      ];
+    } else if (area === 'linguagens') {
+      DISCS = [
+        { code: 'POR', name: 'Português' },
+        { code: 'ING', name: 'Inglês' },
+        { code: 'ART', name: 'Artes' },
+        { code: 'EDF', name: 'Ed. Física' }
+      ];
+    }
+    renderEditor();
+    render();
+  });
+
+  // Abrir/fechar painel de edição de disciplinas
+  document.getElementById('toggleEditorBtn').addEventListener('click', function() {
+    var panel = document.getElementById('editorPanel');
+    panel.classList.toggle('open');
+  });
+
+  // Botão rolar para o relatório
+  document.getElementById('scrollReportBtn').addEventListener('click', function() {
+    document.getElementById('reportSection').scrollIntoView({ behavior: 'smooth' });
+  });
+
+  // Copiar relatório (com caixa selecionada de fallback para content://)
+  document.getElementById('copyReportBtn').addEventListener('click', function() {
+    var btn = this;
+    copyTextRobust(latestWhatsappText, function(success) {
+      if (success) {
+        var orig = 'Copiar Texto';
+        btn.textContent = '✓ Copiado!';
+        btn.classList.add('copied');
+        setTimeout(function() {
+          btn.textContent = orig;
+          btn.classList.remove('copied');
+        }, 2400);
+      } else {
+        showManualCopyFallback();
+      }
+    });
+  });
+
+  // Exemplos rápidos na barra superior
+  document.getElementById('topActionsBar').addEventListener('click', function(e) {
     var btn = e.target.closest('button[data-preset]');
     if (!btn) return;
+    state.recEnabled = true;
     var p = btn.getAttribute('data-preset');
     if (p === 'alunoD') {
       state.pr1 = [3, 2, 1, 1];
@@ -633,6 +1369,7 @@
     render();
   });
 
+  renderEditor();
   render();
 })();
 </script>
